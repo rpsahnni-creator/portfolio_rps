@@ -1,0 +1,416 @@
+<title>RPS Growth Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Hind:wght@500;600&display=swap">
+<style>
+/* Layout: a working kit, read top to bottom on a phone. Sticky section nav, then setup → creatives with captions → status → broadcasts → 30-day plan. */
+:root {
+  --bg: #0A0F16; --surface: #111A23; --line: #22313D; --fg: #EEF3F0; --muted: #A3B3AB;
+  --accent: #34D399; --accent-ink: #04120D; --accent-fill: #10B981; --amber: #FBBF24;
+  --display: 'Syne', Georgia, sans-serif; --text: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace; --hindi: 'Hind', 'Nirmala UI', sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #F3F6F4; --surface: #FFFFFF; --line: #D3DED8; --fg: #0D1A14; --muted: #4A5D53;
+  --accent: #047857; --accent-ink: #04120D; --accent-fill: #10B981; --amber: #A16207; color-scheme: light; } }
+:root[data-theme="light"] {
+  --bg: #F3F6F4; --surface: #FFFFFF; --line: #D3DED8; --fg: #0D1A14; --muted: #4A5D53;
+  --accent: #047857; --accent-ink: #04120D; --accent-fill: #10B981; --amber: #A16207; color-scheme: light; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--text); margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 { font: 800 clamp(1.7rem, 4vw, 2.4rem)/1.1 var(--display); letter-spacing: -0.5px; }
+h3 { font: 700 1.1rem/1.3 var(--text); }
+p { margin: 0; }
+a { color: var(--accent); }
+.eyebrow { font: 600 0.78rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.hi { font-family: var(--hindi); }
+
+header.hero { padding-block: 56px 32px; border-bottom: 1px solid var(--line); }
+.hero h1 { font: 800 clamp(2.4rem, 7vw, 4.4rem)/1 var(--display); letter-spacing: -1.5px; margin-top: 16px; }
+.hero h1 span { color: var(--accent); }
+.hero .lead { font-size: 1.1rem; max-width: 62ch; margin-top: 18px; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chip { font: 500 0.82rem/1 var(--mono); padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+nav.toc a { flex: none; font: 600 0.85rem/1 var(--text); color: var(--fg); text-decoration: none; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+
+section.block { padding-block: 56px 8px; display: flex; flex-direction: column; gap: 22px; }
+.intro { max-width: 68ch; color: var(--muted); }
+
+.copy { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; }
+.copy .label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.copy .label span { font: 600 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.copy pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 0.95rem/1.6 var(--text); color: var(--fg); }
+button.cp { font: 600 0.8rem/1 var(--text); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; flex: none; }
+button.cp:hover { background: var(--accent); color: var(--bg); }
+button.cp:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button.cp.done { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.grid2 > * { min-width: 0; }
+
+.creative { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: start; padding-block: 24px; border-top: 1px solid var(--line); }
+.creative img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.creative .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tag { font: 600 0.72rem/1 var(--mono); padding: 6px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--amber); letter-spacing: 0.06em; }
+.when { font-size: 0.9rem; color: var(--muted); }
+@media (max-width: 720px) { .creative { grid-template-columns: 1fr; } .creative img { max-width: 360px; } }
+
+.statusrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.statusrow figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.statusrow img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+figcaption { font-size: 0.9rem; color: var(--muted); }
+figcaption b { color: var(--fg); }
+
+.brand { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.brand img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+@media (max-width: 720px) { .brand { grid-template-columns: 1fr; } }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 0.93rem; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 0.75rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+td:first-child { font: 600 0.85rem/1.4 var(--mono); color: var(--accent); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.rule { border-top: 3px solid var(--accent-fill); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.rule p { color: var(--muted); font-size: 0.95rem; }
+.note { border: 1px dashed var(--line); border-radius: 14px; padding: 16px; color: var(--muted); font-size: 0.95rem; }
+.note b { color: var(--fg); }
+footer { padding-block: 56px 72px; color: var(--muted); font-size: 0.9rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+section.block { scroll-margin-top: 64px; }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Facebook + WhatsApp growth kit</p>
+    <h1>Registers out.<br><span>Real-time</span> in.</h1>
+    <p class="lead">Everything you need to reach schools, colleges, societies, coaching centres and shop owners on Facebook and WhatsApp: ready images, copy-paste captions, WhatsApp Business setup and a 30-day plan. Long-press any image on your phone to save it.</p>
+    <div class="facts"><span class="chip">13 creatives</span><span class="chip">Hinglish + English captions</span><span class="chip">WhatsApp +91 90396 93335</span><span class="chip">rpsahnni.dev</span></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#setup">1 · Setup</a><a href="#posts">2 · Feed posts</a><a href="#status">3 · Status</a><a href="#broadcast">4 · Messages</a><a href="#plan">5 · 30-day plan</a><a href="#rules">6 · Rules</a>
+</div></nav>
+
+<main class="wrap">
+
+<section class="block" id="setup">
+  <p class="eyebrow">Step 1 · One-time setup</p>
+  <h2>Set up the profiles first</h2>
+  <p class="intro">People check your profile before they reply. Do this once, before the first post. Use a clear photo of your face as the WhatsApp Business photo if you can; faces get more replies than logos. The RP logo below works for the Facebook Page.</p>
+
+  <div class="brand">
+    <figure style="margin:0;"><img src="out/fb-cover.png" alt="Facebook cover: Registers out. Real-time in. WhatsApp +91 90396 93335, rpsahnni.dev" loading="lazy"><figcaption><b>Facebook cover</b> · 1640×624. Text sits in the centre so the profile photo and phone crop don’t hide it.</figcaption></figure>
+    <figure style="margin:0;"><img src="out/profile-picture.png" alt="RP monogram profile picture" loading="lazy" style="max-width:240px;"><figcaption><b>Profile picture</b> · 640×640</figcaption></figure>
+  </div>
+
+  <div class="grid2">
+    <div class="copy"><div class="label"><span>WhatsApp Business · Name</span><button class="cp" type="button">Copy</button></div><pre>Ram Pravesh Sahni | Apps &amp; Websites</pre></div>
+    <div class="copy"><div class="label"><span>WhatsApp Business · About (139 chars max)</span><button class="cp" type="button">Copy</button></div><pre>School/College ERP, Society app, GST billing, Websites &amp; AI WhatsApp bots. Reply for a free demo.</pre></div>
+  </div>
+  <div class="copy"><div class="label"><span>WhatsApp Business · Description</span><button class="cp" type="button">Copy</button></div><pre>Full-stack, mobile &amp; AI developer from Deoghar, Jharkhand.
+I build software that replaces registers and Excel:
+• School ERP – fees direct to your bank, parent alerts on WhatsApp
+• College ERP – admission to alumni, NAAC ready
+• Society app – monthly bills, UPI payment, gate log
+• Coaching / exam apps – online tests, paid notes
+• GST billing for shops
+• Websites and AI WhatsApp auto-reply
+Web + Android + iOS, English + Hindi.
+Portfolio: https://rpsahnni.dev</pre></div>
+  <div class="grid2">
+    <div class="copy"><div class="label"><span>Greeting message (auto)</span><button class="cp" type="button">Copy</button></div><pre>Namaste! 🙏 Main Ram Pravesh Sahni.
+Aapko kya chahiye? Bas number bhejiye:
+1 School ERP
+2 College ERP
+3 Society app
+4 Coaching / exam app
+5 GST billing
+6 Website
+7 AI WhatsApp bot
+Main jaldi demo ke saath reply karta hoon.</pre></div>
+    <div class="copy"><div class="label"><span>Away message (auto)</span><button class="cp" type="button">Copy</button></div><pre>Thank you for your message! Abhi main kisi project par kaam kar raha hoon. Aapka message mil gaya hai, main jald hi reply karunga.
+Tab tak mera kaam dekhiye: https://rpsahnni.dev</pre></div>
+  </div>
+
+  <h3 style="margin-top:8px;">Quick replies (type / to use)</h3>
+  <div class="grid2">
+    <div class="copy"><div class="label"><span>/demo</span><button class="cp" type="button">Copy</button></div><pre>Demo ke liye ek time bataiye (aaj ya kal). Main video call ya aapke phone par live app dikhaunga, 15–20 minute lagenge.</pre></div>
+    <div class="copy"><div class="label"><span>/school</span><button class="cp" type="button">Copy</button></div><pre>School ERP (EduNest): attendance, fees, exams, bus tracking aur parent app, web + Android, English + Hindi. Fees seedhe school ke bank account mein aati hai. Aapke school mein kitne students hain?</pre></div>
+    <div class="copy"><div class="label"><span>/society</span><button class="cp" type="button">Copy</button></div><pre>Society app Deoghar mein live chal raha hai: har mahine 1 tareekh ko bill, UPI se payment, PDF receipt, gate par visitor log aur SOS. Demo: https://nsnv.kijitechnology.in
+Aapki society mein kitne flat hain?</pre></div>
+    <div class="copy"><div class="label"><span>/portfolio</span><button class="cp" type="button">Copy</button></div><pre>Mera saara kaam yahan hai, 10 real projects ke saath: https://rpsahnni.dev
+Live sites: srtc.ac.in · nsnv.kijitechnology.in · kijibestiee.kijitechnology.in · kijitechnology.in</pre></div>
+  </div>
+
+  <h3 style="margin-top:8px;">Facebook Page</h3>
+  <div class="grid2">
+    <div class="copy"><div class="label"><span>Page name · Category</span><button class="cp" type="button">Copy</button></div><pre>Ram Pravesh Sahni – Apps &amp; Websites
+Category: Software Company / Web Designer</pre></div>
+    <div class="copy"><div class="label"><span>Bio (intro, 101 chars max)</span><button class="cp" type="button">Copy</button></div><pre>Apps &amp; websites for schools, colleges, societies &amp; shops. Web · Android · AI. Deoghar → anywhere.</pre></div>
+  </div>
+  <div class="note"><b>Page button:</b> set it to “Send WhatsApp message” with +91 90396 93335. <b>Link in every post:</b> <span style="word-break:break-all;">https://wa.me/919039693335</span> opens a chat with you directly.</div>
+</section>
+
+<section class="block" id="posts">
+  <p class="eyebrow">Step 2 · Feed posts (4:5)</p>
+  <h2>Eight posts, one for each audience</h2>
+  <p class="intro">Post on your Facebook Page and profile, share into relevant local groups, and send in WhatsApp chats. 4:5 images take the most screen space in the Facebook feed. Each caption ends with a WhatsApp link that already has a message typed in, so the person only taps Send.</p>
+  <div id="postlist"></div>
+</section>
+
+<section class="block" id="status">
+  <p class="eyebrow">Step 3 · WhatsApp Status &amp; Facebook Story (9:16)</p>
+  <h2>Three status images on rotation</h2>
+  <p class="intro">Status is seen by everyone who has your number saved. Put one up every day. The menu status works best: people reply with just a number, and that reply starts the conversation.</p>
+  <div class="statusrow">
+    <figure><img src="out/status-01-hook.png" alt="Status: आपका काम अभी भी रजिस्टर पर चलता है? with WhatsApp QR code" loading="lazy"><figcaption><b>Hook + QR</b> · Mon, Thu. Others can scan it straight off a screen.</figcaption></figure>
+    <figure><img src="out/status-02-menu.png" alt="Status: reply with a number, seven services listed" loading="lazy"><figcaption><b>Reply with a number</b> · Tue, Fri, Sun. Your greeting message uses the same numbers.</figcaption></figure>
+    <figure><img src="out/status-03-proof.png" alt="Status: 10 products, 4 live sites, with live URLs" loading="lazy"><figcaption><b>Proof</b> · Wed, Sat. Add a link sticker to one live site.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="broadcast">
+  <p class="eyebrow">Step 4 · Direct messages</p>
+  <h2>Messages that start conversations</h2>
+  <p class="intro">Send these one-to-one or to a WhatsApp Business broadcast list. A broadcast only reaches people who have saved your number, so ask contacts to save it. Always personalise the first line with the person’s name and their institution.</p>
+  <div class="grid2">
+    <div class="copy"><div class="label"><span>School principal / owner</span><button class="cp" type="button">Copy</button></div><pre>Namaste [Name] ji,
+Main Ram Pravesh Sahni, Deoghar se software developer.
+Maine ek School ERP banaya hai jisme attendance, fees, exam aur parents ki app sab ek jagah hai. Fees seedhe school ke bank mein aati hai aur parents ko reminder WhatsApp/SMS par khud chala jaata hai.
+Kya main [School name] ke liye 15 minute ka demo dikha sakta hoon?
+Portfolio: https://rpsahnni.dev</pre></div>
+    <div class="copy"><div class="label"><span>College principal / IQAC</span><button class="cp" type="button">Copy</button></div><pre>Namaste [Name] Sir/Ma’am,
+Main Ram Pravesh Sahni. Maine S.R.T. College Dhamri ki official website (srtc.ac.in) banayi hai aur ek complete College ERP bhi, jo admission se alumni tak, web aur mobile dono par chalta hai, NEP 2020 aur NAAC ke hisaab se.
+Kya aapke college ke liye ek demo rakh sakte hain?</pre></div>
+    <div class="copy"><div class="label"><span>Society secretary</span><button class="cp" type="button">Copy</button></div><pre>Namaste [Name] ji,
+Deoghar mein Navya Sen Naman Vatika society ka maintenance app hamara banaya hua hai aur live chal raha hai: har mahine auto bill, UPI se payment, PDF receipt aur gate par visitor log.
+Aapki society ([Society name]) ke liye bhi set kar sakte hain. Demo dekhna chahenge?</pre></div>
+    <div class="copy"><div class="label"><span>Coaching / teacher</span><button class="cp" type="button">Copy</button></div><pre>Namaste [Name] ji,
+Aapke notes aur questions ko ek paid app mein badal sakte hain: students UPI se pay karke MCQ practice aur online test dete hain, Hindi aur English dono mein.
+Hamara KijiBestiee app abhi live hai, 4,235+ MCQs ke saath. Ek demo dikhaun?</pre></div>
+    <div class="copy"><div class="label"><span>Shop / business owner</span><button class="cp" type="button">Copy</button></div><pre>Namaste [Name] ji,
+Kya aap bill abhi bhi copy mein banate hain? Hamare GST billing app se phone par bill banta hai, stock apne aap update hota hai aur mahine ke end mein CA ke liye GSTR-1/3B sheet ek click mein.
+5 minute ka demo dekhna chahenge?</pre></div>
+    <div class="copy"><div class="label"><span>Follow-up (after 3 days, once)</span><button class="cp" type="button">Copy</button></div><pre>Namaste [Name] ji, bas ek follow-up. Agar abhi time nahi hai to koi baat nahi. Jab bhi aap register ya Excel ka kaam app par shift karna chahein, ek “Hi” bhej dijiye. 🙏</pre></div>
+  </div>
+</section>
+
+<section class="block" id="plan">
+  <p class="eyebrow">Step 5 · 30-day plan</p>
+  <h2>One post a day, four weeks</h2>
+  <p class="intro">Fifteen minutes a day. Post in the evening (7–9 pm), when most people in India scroll. Reply to every comment within an hour; Facebook shows posts with quick replies to more people.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Week</th><th>Facebook post</th><th>WhatsApp</th><th>Groups &amp; outreach</th></tr></thead>
+    <tbody>
+      <tr><td>Week 1</td><td>Mon brand · Wed school · Fri society · Sun AI bot</td><td>Status daily on rotation. Message 10 saved contacts personally that you’re taking projects.</td><td>Join 5 local groups (Deoghar, Jharkhand business, school owners, society/RWA). Read their rules before posting.</td></tr>
+      <tr><td>Week 2</td><td>Mon college · Wed coaching · Fri business · Sun website</td><td>Send the school message to 10 principals and the society message to 5 secretaries.</td><td>Share one post per group per week, never the same post to all groups on the same day.</td></tr>
+      <tr><td>Week 3</td><td>Repost the two best performers from weeks 1–2 with a new first line. Add one 30-second screen-recording video of an app.</td><td>Send the follow-up to anyone who didn’t reply. Book demos.</td><td>Answer questions in groups helpfully, without links. People click your profile.</td></tr>
+      <tr><td>Week 4</td><td>Post a short “demo of the week” and, when a client agrees, a real quote from them.</td><td>Ask every happy client for one referral and a WhatsApp review message you can screenshot.</td><td>Optional: run a ₹150–300/day “Click to WhatsApp” ad on the school or society post, targeting Jharkhand and Bihar.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="rules">
+  <p class="eyebrow">Step 6 · Rules that protect your number</p>
+  <h2>Grow without getting blocked</h2>
+  <div class="rules">
+    <div class="rule"><h3>Ask, don’t blast</h3><p>Message people one by one first. WhatsApp bans numbers that many strangers report as spam.</p></div>
+    <div class="rule"><h3>Proof beats promises</h3><p>Every post points to something people can open: a live site or an app demo. Never post numbers you can’t show.</p></div>
+    <div class="rule"><h3>One problem per post</h3><p>“School fees” speaks to a principal; “software services” speaks to nobody. Keep each post to one audience.</p></div>
+    <div class="rule"><h3>Show client names only with permission</h3><p>Blur names of real residents, students and customers in screenshots, as the society image already does.</p></div>
+  </div>
+  <div class="note"><b>Before you post:</b> the captions mention a free demo. Change that line if you don’t want to offer one. Pricing is left out on purpose; share it in the chat after the demo.</div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Ram Pravesh Sahni · rpsahnni.dev · WhatsApp +91 90396 93335</div></footer>
+
+<script>
+const WA = "https://wa.me/919039693335?text=";
+const link = (msg) => WA + encodeURIComponent(msg);
+const posts = [
+  { img: "post-01-brand", tag: "Brand intro", when: "Pin this to the top of your Facebook Page", alt: "Registers out. Real-time in. List of services",
+    hi: `Register aur Excel ka kaam ab mobile app par. 📲
+
+Main Ram Pravesh Sahni, Deoghar se full-stack, mobile aur AI developer. School, college, society, coaching aur dukan ke liye app aur website banata hoon, design se launch tak, akela.
+
+✅ 10 real projects ban chuke hain
+✅ 4 site abhi live hain
+✅ English + Hindi, Web + Android + iOS
+
+Demo dekhne ke liye WhatsApp kijiye 👇
+${link("Hi Ram, I saw your post. I want to know more about your apps.")}`,
+    en: `Registers out. Real-time in.
+
+I’m Ram Pravesh Sahni, a full-stack, mobile and AI developer from Deoghar. I build the apps and websites that run schools, colleges, housing societies, coaching centres and shops, end to end.
+
+10 client products shipped · 4 live sites · Web, Android, iOS · English and Hindi
+
+Message me on WhatsApp for a demo: ${link("Hi Ram, I saw your post. I want to know more about your apps.")}
+
+#Deoghar #Jharkhand #AppDevelopment #SchoolERP #WebsiteDesign` },
+  { img: "post-02-school", tag: "Schools", when: "Wednesday, week 1", alt: "School fees, straight to your bank. EduNest school app",
+    hi: `School ki fees ab seedhe school ke bank account mein. 🏫
+
+EduNest School ERP:
+📌 Attendance, fees, exam, result, sab ek app mein
+📌 Fee se 3 din pehle parents ko auto reminder (app / SMS / WhatsApp)
+📌 Live bus tracking aur GPS se teacher attendance
+📌 Web + Android, English aur Hindi dono mein
+
+Apne school ke liye free demo 👇
+${link("Hi Ram, I want a demo of the School ERP (EduNest).")}`,
+    en: `School fees, straight to your bank.
+
+EduNest runs attendance, fees, exams, buses and parent communication from one system, on the web and Android, in English and Hindi. Parents pay online into the school’s own account and get reminders automatically.
+
+Book a demo: ${link("Hi Ram, I want a demo of the School ERP (EduNest).")}
+
+#SchoolERP #SchoolManagement #Jharkhand #EdTech` },
+  { img: "post-03-college", tag: "Colleges", when: "Monday, week 2", alt: "Admission to alumni. One app. SRTAPP college app",
+    hi: `Admission se alumni tak, poora college ek app mein. 🎓
+
+SRTAPP College ERP:
+📌 170+ screen ka web portal + Android/iOS app
+📌 Attendance, fees, exam, library, HR, sab ek login se
+📌 NEP 2020, ABC, DigiLocker aur NAAC ready
+📌 Principal ke liye AI assistant jo Hindi mein jawab de
+
+S.R.T. College Dhamri ki website bhi hamari banayi hai: srtc.ac.in
+Demo 👇 ${link("Hi Ram, I want a demo of the College ERP (SRTAPP).")}`,
+    en: `Admission to alumni. One app.
+
+SRTAPP gives a college one system for academics, fees, exams, library, HR and accreditation, with a 170+ screen web portal and a matching Android and iOS app. Ready for NEP 2020 and NAAC, and tested with 824 automated tests.
+
+See a demo: ${link("Hi Ram, I want a demo of the College ERP (SRTAPP).")}
+
+#CollegeERP #NAAC #NEP2020 #HigherEducation` },
+  { img: "post-04-society", tag: "Societies", when: "Friday, week 1", alt: "Bills on the 1st. Paid by UPI. Society app",
+    hi: `Society ka maintenance ab ghar-ghar jaakar nahi maangna padega. 🏢
+
+Deoghar ki ek society mein ye app live chal raha hai:
+📌 Har mahine 1 tareekh ko bill khud ban jaata hai
+📌 Resident UPI se ek tap mein pay karta hai
+📌 PDF receipt email par, owner aur tenant dono ko
+📌 Gate par guard ke liye visitor log, chat aur SOS
+
+Apni society ke liye demo 👇
+${link("Hi Ram, I want the society management app for my society.")}`,
+    en: `Bills on the 1st. Paid by UPI.
+
+Live for a flat owners’ association in Deoghar: monthly bills are generated automatically, residents pay by UPI, receipts are emailed, and gate guards log visitors in the app.
+
+Get it for your society: ${link("Hi Ram, I want the society management app for my society.")}
+
+#SocietyManagement #RWA #Apartment #Deoghar` },
+  { img: "post-05-coaching", tag: "Coaching", when: "Wednesday, week 2", alt: "Turn your notes into a paid app. KijiBestiee",
+    hi: `Aapke notes WhatsApp group mein free mein forward ho rahe hain? 📚
+
+Unhe apne paid app mein badliye:
+📌 Students UPI / Razorpay se subject unlock karte hain
+📌 MCQ practice, timer, instant result
+📌 Online test with rank, Word/PDF se question import
+📌 Hindi + English dono
+
+Hamara KijiBestiee app live hai, 4,235+ MCQs ke saath.
+Demo 👇 ${link("Hi Ram, I want an app for my coaching / notes.")}`,
+    en: `Turn your notes into a paid app.
+
+Students unlock subjects by UPI, practise bilingual MCQs and take timed tests with ranks. KijiBestiee is live with 4,235+ questions in English and Hindi.
+
+Build yours: ${link("Hi Ram, I want an app for my coaching / notes.")}
+
+#Coaching #OnlineTest #EdTech #TeachersOfIndia` },
+  { img: "post-06-business", tag: "Shops & business", when: "Friday, week 2", alt: "Bills, stock and GST, sorted. KijiBooks",
+    hi: `Bill book, stock diary aur mahine ke end ki GST tension, sab khatam. 🧾
+
+KijiBooks GST Billing:
+📌 Phone se GST invoice aur POS bill
+📌 Stock apne aap update
+📌 GSTR-1, GSTR-3B aur Tally export ek click mein
+📌 Staff ke liye alag role: cashier, accountant, CA
+
+Demo 👇 ${link("Hi Ram, I want a demo of the GST billing app.")}`,
+    en: `Bills, stock and GST, sorted.
+
+KijiBooks handles GST invoices, POS billing, stock, payments and expenses, and exports GSTR-1, GSTR-3B and Tally files for your accountant in one click.
+
+See it: ${link("Hi Ram, I want a demo of the GST billing app.")}
+
+#GSTBilling #SmallBusiness #Retail #Billing` },
+  { img: "post-07-ai", tag: "AI bot", when: "Sunday, week 1", alt: "Every enquiry answered on WhatsApp in seconds",
+    hi: `Raat 12 baje enquiry aayi aur subah tak customer kisi aur ke paas chala gaya? 😓
+
+AI WhatsApp automation:
+⚡ Lead aate hi AI padhta hai
+⚡ Google Sheet / CRM mein save
+⚡ WhatsApp par turant reply, 24x7
+⚡ Aapki team sirf serious customers se baat karti hai
+
+Real estate, coaching, clinic, shop, sabke liye.
+👇 ${link("Hi Ram, I want an AI WhatsApp auto-reply for my business.")}`,
+    en: `Every enquiry answered on WhatsApp in seconds, even at midnight.
+
+An n8n workflow with an AI model reads each new lead, saves it to your sheet or CRM and replies on WhatsApp straight away. Your team only picks up the warm ones.
+
+Set it up: ${link("Hi Ram, I want an AI WhatsApp auto-reply for my business.")}
+
+#AIAutomation #WhatsAppBusiness #n8n #LeadGeneration` },
+  { img: "post-08-website", tag: "Websites", when: "Sunday, week 2", alt: "A website that brings WhatsApp enquiries",
+    hi: `Customer aapko Google par dhoondhta hai, aur aap wahan nahi hain? 🌐
+
+Aisi website jo seedha WhatsApp par enquiry laaye:
+📌 Mobile par fast
+📌 Google-friendly (SEO built in)
+📌 Har page par one-tap WhatsApp button
+📌 Aapka apna domain
+
+Example: kijitechnology.in aur srtc.ac.in, dono hamari banayi hui.
+👇 ${link("Hi Ram, I want a website for my business.")}`,
+    en: `A website that brings WhatsApp enquiries.
+
+Fast on mobile, ready for Google, and every page ends in a one-tap WhatsApp chat. See kijitechnology.in and srtc.ac.in for examples.
+
+Get yours: ${link("Hi Ram, I want a website for my business.")}
+
+#WebsiteDesign #WebDeveloper #Deoghar #SmallBusiness` }
+];
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+document.getElementById("postlist").innerHTML = posts.map((p) => `
+  <article class="creative">
+    <img src="out/${p.img}.png" alt="${esc(p.alt)}" loading="lazy" width="1080" height="1350">
+    <div class="side">
+      <div class="meta"><span class="tag">${esc(p.tag)}</span><span class="when">${esc(p.when)}</span></div>
+      <div class="copy"><div class="label"><span>Hinglish caption · Facebook &amp; WhatsApp</span><button class="cp" type="button">Copy</button></div><pre>${esc(p.hi)}</pre></div>
+      <div class="copy"><div class="label"><span>English caption · LinkedIn &amp; wider reach</span><button class="cp" type="button">Copy</button></div><pre>${esc(p.en)}</pre></div>
+    </div>
+  </article>`).join("");
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button.cp");
+  if (!btn) return;
+  const pre = btn.closest(".copy").querySelector("pre");
+  const text = pre.innerText;
+  const ok = () => { btn.textContent = "Copied"; btn.classList.add("done"); setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press copy"; };
+  try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (err) { fallback(); }
+});
+</script>
