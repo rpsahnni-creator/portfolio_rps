@@ -53,6 +53,11 @@ docker compose up --build
 
 Opens on `http://localhost:8080`.
 
+## Deploying to Vercel
+
+See [deploy/VERCEL_DEPLOY.md](deploy/VERCEL_DEPLOY.md): frontend + FastAPI (as a Python function)
+in one Vercel project, with a hosted PostgreSQL such as Neon.
+
 ## Deploying to AWS
 
 See [deploy/AWS_DEPLOY.md](deploy/AWS_DEPLOY.md) for a step-by-step guide (EC2 + Docker + Caddy for

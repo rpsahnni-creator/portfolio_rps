@@ -24,7 +24,9 @@ import bcrypt
 import jwt
 from PIL import Image
 
-from db import init_pool, init_schema, close_pool, get_pool
+import asyncio
+
+from db import ensure_pool, init_schema, close_pool, get_pool, ON_SERVERLESS
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -979,11 +981,20 @@ def _optimize_image(data: bytes, max_dim: int = 1920, quality: int = 82) -> byte
     return out.getvalue()
 
 
+# Vercel rejects request bodies over 4.5 MB before they reach the function, so stay
+# under that there; elsewhere nginx allows 6 MB.
+MAX_UPLOAD_MB = 4 if ON_SERVERLESS else 5
+
+
+def _check_upload_size(data: bytes) -> None:
+    if len(data) > MAX_UPLOAD_MB * 1024 * 1024:
+        raise HTTPException(status_code=413, detail=f"File too large (max {MAX_UPLOAD_MB} MB)")
+
+
 @api_router.post("/admin/files")
 async def admin_upload_file(file: UploadFile = File(...), admin=Depends(get_current_admin)):
     data = await file.read()
-    if len(data) > 5 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="File too large (max 5 MB)")
+    _check_upload_size(data)
     if not (file.content_type or "").startswith("image/"):
         raise HTTPException(status_code=400, detail="Only image uploads allowed here")
     try:
@@ -1002,8 +1013,7 @@ async def admin_upload_file(file: UploadFile = File(...), admin=Depends(get_curr
 @api_router.post("/admin/resume")
 async def admin_upload_resume(file: UploadFile = File(...), admin=Depends(get_current_admin)):
     data = await file.read()
-    if len(data) > 5 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="File too large (max 5 MB)")
+    _check_upload_size(data)
     if file.content_type != "application/pdf":
         raise HTTPException(status_code=400, detail="Only PDF allowed for resume")
     pool = get_pool()
@@ -1469,20 +1479,52 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-async def startup():
+_started = False
+_start_lock: asyncio.Lock | None = None
+
+
+async def _run_startup_tasks():
     if JWT_SECRET in ("replace-with-a-long-random-value", "change-me") or len(JWT_SECRET) < 16:
         logger.warning("JWT_SECRET looks like a placeholder — set a long random value before going live")
     if OWNER_EMAIL.endswith("@example.com"):
         logger.warning("OWNER_EMAIL is still a placeholder — contact-form notifications will go nowhere")
     if not SMTP_HOST:
         logger.warning("SMTP_HOST not set — enquiries are saved but no email notification is sent")
-    await init_pool()
+    await ensure_pool()
     await init_schema()
     await seed_admin()
     await seed_content()
     await seed_showcase()
     await retire_placeholders()
+
+
+async def ensure_started():
+    """Run the one-time startup work (schema, seeds) once per process, and make sure the
+    DB pool belongs to the current event loop. Called from the startup event on a normal
+    server, and from the middleware below on serverless runtimes (Vercel), which may not
+    send ASGI lifespan events at all."""
+    global _started, _start_lock
+    if _started:
+        await ensure_pool()
+        return
+    if _start_lock is None:
+        _start_lock = asyncio.Lock()
+    async with _start_lock:
+        if not _started:
+            await _run_startup_tasks()
+            _started = True
+
+
+if ON_SERVERLESS:
+    @app.middleware("http")
+    async def _lazy_startup(request: Request, call_next):
+        await ensure_started()
+        return await call_next(request)
+
+
+@app.on_event("startup")
+async def startup():
+    await ensure_started()
 
 
 @app.on_event("shutdown")
