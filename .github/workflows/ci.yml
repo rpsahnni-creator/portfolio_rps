@@ -74,3 +74,11 @@ jobs:
         env:
           CI: false
         run: yarn build
+
+  requirements-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Root requirements.txt (used by Vercel) matches backend/requirements.txt
+        run: diff <(grep -v '^#' requirements.txt) <(grep -v '^#' backend/requirements.txt)
