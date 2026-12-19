@@ -54,6 +54,34 @@ export const filters = [
 // SHOWCASE_PROJECTS / DEFAULT_PROJECTS in backend/server.py. Card numbers are computed below.
 const projectList = [
   {
+    id: "project-meditrack",
+    t: "MediTrack — Pharmacy & Medical Store ERP (Offline-first)",
+    c: "web",
+    cl: "Web",
+    d: "Fast, offline-first billing and inventory for a medical store. It runs on the shop computer without internet (XAMPP) and uploads unchanged to any cPanel hosting. Built with plain PHP 8.1 + MySQL/MariaDB, modern CSS and vanilla ES-module JavaScript: no frameworks, no Composer, no npm, no CDN.",
+    hi: "Works offline · 10-second POS billing · batch & expiry (FEFO) · GST reports",
+    k: ["PHP 8.1", "MySQL / MariaDB", "JavaScript", "CSS3", "XAMPP", "cPanel"],
+    span: "lg:col-span-6",
+    featured: true,
+    img: "/projects/meditrack.webp",
+    features: [
+      "10-second POS billing: barcode-scanner ready, type-ahead search by name or salt, earliest-expiry batch picked automatically (FEFO), loose-strip quantities, discounts, GST back-calculated from MRP, Cash / UPI / Card / Udhaar and keyboard shortcuts",
+      "80 mm thermal or A4 GST tax invoice, one-click WhatsApp bill and optional SMS",
+      "Batch-wise stock with expiry, MRP and purchase rate, a full stock ledger, Schedule H/H1/X flags and barcode label printing",
+      "Purchases with free quantity and partial payment, and supplier returns as debit notes straight from Expiry Watch",
+      "Customer udhaar ledger with WhatsApp reminders, plus supplier dues and payments",
+      "Reports: sales, profit & loss, GST (rate-wise + HSN), stock value, expiry, reorder list per supplier, Excel insights and data issues",
+      "Excel stock import that matches differently typed names and flags problems instead of silently changing data",
+      "Roles for Administrator, Manager/Pharmacist and Cashier (who never sees purchase rates or profit)",
+      "Security: prepared statements, CSRF on every form, bcrypt, account lock after 5 wrong passwords, a strict Content-Security-Policy and a full audit log",
+      "Automatic daily backup, and restore inside the app with a safety copy taken first",
+      "108 business-logic tests, 133 hand-calculated GST/udhaar checks and about 70 security checks",
+    ],
+    outcome: "The store bills, tracks stock and expiry, and files GST from one system that keeps working when the internet is down.",
+    gh: "",
+    live: "https://medicine.rpsahnni.dev",
+  },
+  {
     id: "project-kiji-studymate",
     t: "Kiji StudyMate — AI Quizzes from Textbook Scans",
     c: "ai",
@@ -103,7 +131,7 @@ const projectList = [
     ],
     outcome: "One product a business can sign up for and run its daily billing on, with GST-ready books its accountant can file from — built as a SaaS the client can sell to many businesses.",
     gh: "",
-    live: "https://kijibooks.kijitechnology.in",
+    live: "https://billing.kijitechnology.in",
   },
   {
     id: "project-kijibestiee",
@@ -154,7 +182,7 @@ const projectList = [
     ],
     outcome: "A college can move attendance, fees, exams, the library and accreditation paperwork off registers, spreadsheets and WhatsApp onto one system, with staff, students and parents all working from the same live data on the web or their phones.",
     gh: "",
-    live: "",
+    live: "https://srtapp.kijitechnology.in",
   },
   {
     id: "project-edunest",
@@ -181,7 +209,7 @@ const projectList = [
     ],
     outcome: "A school runs its whole day — attendance, fees, exams, transport and parent communication — from one system on the web and on Android, with fees landing in its own bank account, while the platform can be sold to many schools, each fully isolated.",
     gh: "",
-    live: "",
+    live: "https://school.kijitechnology.in",
   },
   {
     id: "project-kijitalk",
@@ -207,7 +235,7 @@ const projectList = [
     ],
     outcome: "Students who can read English but freeze when speaking get a patient tutor that explains in their own language, available any time on the phone or the web, at a price an Indian family can afford.",
     gh: "",
-    live: "",
+    live: "https://kijitalk.kijitechnology.in",
   },
   {
     id: "project-nifty-assistant",
@@ -260,7 +288,7 @@ const projectList = [
     ],
     outcome: "Kiji Technology can run timed, bilingual online exams end to end — from importing a question paper to publishing ranked results — for students on the web or on their phones, all from one admin console.",
     gh: "",
-    live: "https://test.kijitechnology.in",
+    live: "https://onlinetest.kijitechnology.in",
   },
   {
     id: "project-navya-society-manager",
