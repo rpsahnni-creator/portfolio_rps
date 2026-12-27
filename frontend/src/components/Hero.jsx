@@ -53,12 +53,12 @@ function CodeCard() {
           <span className="h-3 w-3 rounded-full bg-red-400/80" />
           <span className="h-3 w-3 rounded-full bg-amber-400/80" />
           <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
-          <span className="ml-3 font-mono text-xs text-[#64748b]">dev.config.js</span>
+          <span className="ml-3 font-mono text-xs text-[#9aa8bc]">dev.config.js</span>
         </div>
         <pre className="overflow-x-auto p-6 font-mono text-[13px] leading-7 text-[#cbd5e1]">
           {heroCode.split(/("[^"]*")/g).map((p, j) =>
             p.startsWith('"') ? (
-              <span key={j} className="text-emerald-300">{p}</span>
+              <span key={j} className="text-[#6ee7b7]">{p}</span>
             ) : (
               <span key={j}>{p}</span>
             )
