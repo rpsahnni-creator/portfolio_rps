@@ -14,9 +14,15 @@ function ClientWork() {
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         {clientWork.map((c) => (
           <Reveal key={c.slug} className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-panel p-6">
-            <div>
-              <p className="font-display text-lg font-bold text-slate-100">{c.org}</p>
-              <p className="mt-1 font-mono text-xs text-slate-500">{c.person} · {c.personRole}</p>
+            <div className="flex items-center gap-4">
+              {c.photo && (
+                <img src={c.photo} alt={c.person} width={64} height={64} loading="lazy"
+                  className="h-16 w-16 shrink-0 rounded-full border border-emerald-400/30 object-cover" />
+              )}
+              <div>
+                <p className="font-display text-lg font-bold text-slate-100">{c.org}</p>
+                <p className="mt-1 font-mono text-xs text-slate-500">{c.person} · {c.personRole}</p>
+              </div>
             </div>
             <p className="flex-1 text-sm leading-relaxed text-slate-400">{c.text}</p>
             <div className="flex flex-wrap items-center gap-5 text-xs font-bold">

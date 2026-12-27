@@ -381,6 +381,7 @@ export const clientWork = [
     org: "S.R.T. College, Dhamri",
     person: "Dr. Shambhu Kumar Singh",
     personRole: "Principal",
+    photo: "/clients/shambhu-kumar-singh.webp",
     text: "Official college website with 50+ pages for admissions, notices and NAAC / IQAC documents, kept current by the college's own staff.",
     live: "https://srtc.ac.in",
   },
