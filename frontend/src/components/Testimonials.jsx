@@ -21,7 +21,7 @@ function ClientWork() {
               )}
               <div>
                 <p className="font-display text-lg font-bold text-slate-100">{c.org}</p>
-                <p className="mt-1 font-mono text-xs text-slate-500">{c.person} · {c.personRole}</p>
+                <p className="mt-1 font-mono text-xs text-slate-300">{c.person} · {c.personRole}</p>
               </div>
             </div>
             <p className="flex-1 text-sm leading-relaxed text-slate-400">{c.text}</p>
