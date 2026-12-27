@@ -5,7 +5,7 @@ import { projects as defProjects, skills as defSkills, testimonials as defTestim
 import { API, absUrl } from "./lib/backend";
 export { absUrl };
 
-const DEFAULTS = { projects: defProjects, skills: defSkills, testimonials: defTestimonials, resumeUrl: "" };
+const DEFAULTS = { projects: defProjects, skills: defSkills, testimonials: defTestimonials };
 const Ctx = createContext(DEFAULTS);
 
 
@@ -19,7 +19,6 @@ export function ContentProvider({ children }) {
           projects: (data.projects?.length ? data.projects : defProjects).map((p) => ({ ...p, img: absUrl(p.img) })),
           skills: data.skills?.length ? data.skills : defSkills,
           testimonials: data.testimonials?.length ? data.testimonials : defTestimonials,
-          resumeUrl: data.resumeUrl ? absUrl(data.resumeUrl) : "",
         });
       })
       .catch(() => {});

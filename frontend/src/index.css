@@ -170,3 +170,8 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Intro already played this session (class set in index.html before first paint). */
+.no-intro [data-intro] {
+  display: none;
+}

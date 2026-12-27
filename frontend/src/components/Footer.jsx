@@ -50,7 +50,7 @@ export default function Footer() {
           </button>
         </div>
         <p className={`font-mono text-xs tracking-wider ${YELLOW}`} data-testid="footer-copyright">
-          © {new Date().getFullYear()} {me.name} · {me.location} · <a href="/admin" data-testid="footer-admin-link" className={`${YELLOW} underline-offset-2 hover:text-[#fde68a] hover:underline`}>Admin</a>
+          © {new Date().getFullYear()} {me.name} · {me.location}
         </p>
       </div>
     </footer>

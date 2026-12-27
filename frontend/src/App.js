@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 import { ContentProvider } from "@/content";
 import { useLenis } from "@/hooks/useLenis";
@@ -17,10 +17,17 @@ import Testimonials from "@/components/Testimonials";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
-import Admin from "@/pages/Admin";
+import ProjectPage from "@/pages/ProjectPage";
+import NotFound from "@/pages/NotFound";
 import { API } from "@/lib/backend";
 
+// Visitors never need the admin panel, so it stays out of the main bundle.
+const Admin = lazy(() => import("@/pages/Admin"));
+
 function Intro() {
+  useEffect(() => {
+    sessionStorage.setItem("intro", "1");
+  }, []);
   return (
     <motion.div
       className="fixed inset-0 z-[100] grid place-items-center bg-night"
@@ -28,6 +35,7 @@ function Intro() {
       animate={{ y: "-100%" }}
       transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1], delay: 1.1 }}
       aria-hidden="true"
+      data-intro
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.75 }}
@@ -40,14 +48,21 @@ function Intro() {
   );
 }
 
-function Portfolio() {
-  const [dark, setDark] = useState(() => localStorage.getItem("theme") !== "light");
+// Everything around the page content: navbar, footer, chat, theme and visit tracking.
+function Layout({ children }) {
+  // Prerendered HTML is always dark; the script in index.html has already put the saved
+  // theme on <html>, so read it back after hydration.
+  const [dark, setDark] = useState(true);
   useLenis();
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
-  }, [dark]);
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+
+  const toggleTheme = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
+    setDark(next);
+  };
 
   useEffect(() => {
     if (sessionStorage.getItem("pv")) return;
@@ -66,30 +81,37 @@ function Portfolio() {
 
   return (
     <div className="relative min-h-screen bg-night font-body text-slate-300">
-      <Intro />
       <div className="grain pointer-events-none fixed inset-0 z-[90] opacity-[0.04]" aria-hidden="true" />
-      <Navbar dark={dark} onToggleTheme={() => setDark((d) => !d)} />
-      <main>
-        <Hero />
-        <Marquee />
-        <About />
-        <Projects />
-        <TechStack />
-        <AiWorkflows />
-        <Services />
-        <Testimonials />
-        <Contact />
-      </main>
+      <Navbar dark={dark} onToggleTheme={toggleTheme} />
+      <main>{children}</main>
       <Footer />
       <ChatWidget />
     </div>
   );
 }
 
+function Home() {
+  return (
+    <Layout>
+      <Intro />
+      <Hero />
+      <Marquee />
+      <About />
+      <Projects />
+      <TechStack />
+      <AiWorkflows />
+      <Services />
+      <Testimonials />
+      <Contact />
+    </Layout>
+  );
+}
+
 function useHtmlTheme() {
   const read = () => (document.documentElement.classList.contains("dark") ? "dark" : "light");
-  const [theme, setTheme] = useState(read);
+  const [theme, setTheme] = useState("dark");
   useEffect(() => {
+    setTheme(read());
     const obs = new MutationObserver(() => setTheme(read()));
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => obs.disconnect();
@@ -97,16 +119,17 @@ function useHtmlTheme() {
   return theme;
 }
 
+// The router comes from the caller: BrowserRouter in index.js, StaticRouter in prerender-entry.jsx.
 export default function App() {
   const theme = useHtmlTheme();
   return (
     <ContentProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Portfolio />} />
-          <Route path="/admin" element={<Admin />} />
-        </Routes>
-      </BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/projects/:slug" element={<Layout><ProjectPage /></Layout>} />
+        <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
+        <Route path="*" element={<Layout><NotFound /></Layout>} />
+      </Routes>
       <Toaster theme={theme} position="bottom-right" richColors />
     </ContentProvider>
   );

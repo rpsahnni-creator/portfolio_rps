@@ -1,7 +1,7 @@
 # rpsahnni.dev — Portfolio
 
 Full-stack portfolio site: FastAPI backend, PostgreSQL 18 database, React (CRA) frontend, with a
-built-in admin panel for projects/skills/testimonials/enquiries/resume.
+built-in admin panel for projects/skills/testimonials/enquiries.
 
 ## Stack
 

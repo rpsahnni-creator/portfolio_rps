@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { BarChart3, Database, FileText, Inbox, KeyRound, LayoutGrid, LogOut, MessageSquareQuote } from "lucide-react";
+import { BarChart3, Database, Inbox, KeyRound, LayoutGrid, LogOut, MessageSquareQuote } from "lucide-react";
 import Logo from "../components/Logo";
 import { adminApi, btnCls, fmtErr, inputCls } from "../admin/api";
 import ProjectsTab from "../admin/ProjectsTab";
 import SkillsTab from "../admin/SkillsTab";
 import TestimonialsTab from "../admin/TestimonialsTab";
-import ResumeTab from "../admin/ResumeTab";
 import EnquiriesTab from "../admin/EnquiriesTab";
 import PasswordTab from "../admin/PasswordTab";
 import AnalyticsTab from "../admin/AnalyticsTab";
@@ -15,7 +14,6 @@ const TABS = [
   ["projects", "Projects", LayoutGrid],
   ["skills", "Tech Stack", Database],
   ["testimonials", "Testimonials", MessageSquareQuote],
-  ["resume", "Resume", FileText],
   ["enquiries", "Enquiries", Inbox],
   ["password", "Password", KeyRound],
 ];
@@ -112,7 +110,6 @@ export default function Admin() {
         {tab === "projects" && <ProjectsTab />}
         {tab === "skills" && <SkillsTab />}
         {tab === "testimonials" && <TestimonialsTab />}
-        {tab === "resume" && <ResumeTab />}
         {tab === "enquiries" && <EnquiriesTab />}
         {tab === "password" && <PasswordTab />}
       </div>

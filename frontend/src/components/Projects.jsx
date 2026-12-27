@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { filters } from "../data";
+import { ArrowUpRight, Github } from "lucide-react";
+import { filters, projectPath } from "../data";
 import { useContent } from "../content";
 import { Block, Head } from "./Section";
-import ProjectModal from "./ProjectModal";
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -33,20 +32,27 @@ function CardVisual({ p, tall }) {
   );
 }
 
+const cardBtn =
+  "relative z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-slate-100 transition-colors duration-200 hover:border-emerald-400/60 hover:text-emerald-300";
+
 function CardBody({ p }) {
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display text-2xl font-bold tracking-tight text-slate-50">{p.t}</h3>
-        <ArrowUpRight
-          size={20}
-          className="mt-1 shrink-0 text-emerald-400 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100"
-        />
-      </div>
-      <p className="flex-1 text-sm leading-relaxed text-slate-400">{p.d}</p>
+      <h3 className="font-display text-2xl font-bold tracking-tight text-slate-50">
+        {/* The ::after covers the whole card, so a click anywhere opens the case study. */}
+        <a href={projectPath(p)} data-testid={`${p.id}-link`} className="after:absolute after:inset-0 after:content-['']">
+          {p.t}
+        </a>
+      </h3>
       <p className="font-mono text-xs text-amber-400/90">
         <span className="text-slate-600">&gt; </span>{p.hi}
       </p>
+      <p className="line-clamp-4 text-sm leading-relaxed text-slate-400">{p.d}</p>
+      {p.outcome && (
+        <p className="flex-1 border-l-2 border-emerald-400/50 pl-3 text-sm leading-relaxed text-slate-300">
+          <span className="font-bold text-emerald-400">Outcome: </span>{p.outcome}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {(p.k || []).map((x) => (
           <span
@@ -57,14 +63,33 @@ function CardBody({ p }) {
           </span>
         ))}
       </div>
-      <span className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500 transition-colors duration-300 group-hover:text-emerald-400">
-        View case study →
-      </span>
+      <div className="mt-1 flex flex-wrap items-center gap-3">
+        {p.live && (
+          <a
+            href={p.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Live demo of ${p.t}`}
+            data-testid={`${p.id}-live`}
+            className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-onacc transition-colors duration-200 hover:bg-emerald-400"
+          >
+            Live demo <ArrowUpRight size={13} />
+          </a>
+        )}
+        {p.gh && (
+          <a href={p.gh} target="_blank" rel="noopener noreferrer" aria-label={`GitHub repository of ${p.t}`} className={cardBtn}>
+            <Github size={13} /> GitHub
+          </a>
+        )}
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500 transition-colors duration-300 group-hover:text-emerald-400">
+          View case study →
+        </span>
+      </div>
     </>
   );
 }
 
-function ProjectCard({ p, onOpen }) {
+function ProjectCard({ p }) {
   return (
     <motion.article
       layout
@@ -73,9 +98,8 @@ function ProjectCard({ p, onOpen }) {
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.4, ease }}
       whileHover={{ y: -6 }}
-      onClick={() => onOpen(p)}
       data-testid={p.id}
-      className={`group relative flex cursor-pointer flex-col gap-4 overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-colors duration-300 hover:border-emerald-400/50 sm:p-6 ${p.span}`}
+      className={`group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-white/10 bg-panel p-5 transition-colors duration-300 hover:border-emerald-400/50 sm:p-6 ${p.span}`}
     >
       <div
         className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-emerald-500/0 blur-3xl transition-colors duration-500 group-hover:bg-emerald-500/15"
@@ -100,7 +124,6 @@ function ProjectCard({ p, onOpen }) {
 
 export default function Projects() {
   const [f, setF] = useState("all");
-  const [selected, setSelected] = useState(null);
   const { projects } = useContent();
   const list = projects.filter((p) => f === "all" || p.c === f);
   // Only offer categories that actually have projects, so no filter ever shows an empty grid.
@@ -111,7 +134,7 @@ export default function Projects() {
       <Head
         eyebrow="02 · Selected work"
         title="Projects, end to end."
-        text="Everything I have built — from high-throughput backends to AI automations. Click any project for the full case study."
+        text="Everything I have built — from high-throughput backends to AI automations. Try the live demos, or open any project for the full case study."
       />
       <div className="mb-10 flex flex-wrap gap-2">
         {shown.map(([k, label]) => (
@@ -134,11 +157,10 @@ export default function Projects() {
           {list.map((p) => (
             // Keyed by title, not id: the fallback list and the API use different ids for the same
             // project, and id keys made the swap run exit animations that could leave duplicates.
-            <ProjectCard key={p.t} p={p} onOpen={setSelected} />
+            <ProjectCard key={p.t} p={p} />
           ))}
         </AnimatePresence>
       </motion.div>
-      <ProjectModal p={selected} onClose={() => setSelected(null)} />
     </Block>
   );
 }

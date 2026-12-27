@@ -14,9 +14,12 @@ export function useLenis() {
     raf = requestAnimationFrame(loop);
 
     const onClick = (e) => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a) return;
-      const id = a.getAttribute("href");
+      const a = e.target.closest('a[href^="#"], a[href^="/#"]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const href = a.getAttribute("href");
+      // "/#about" from a project page is a real navigation to the home page.
+      if (href.startsWith("/") && window.location.pathname !== "/") return;
+      const id = href.replace(/^\//, "");
       if (id.length > 1 && document.querySelector(id)) {
         e.preventDefault();
         lenis.scrollTo(id, { offset: -84 });

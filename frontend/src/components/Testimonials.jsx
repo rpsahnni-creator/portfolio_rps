@@ -1,10 +1,36 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
+import { clientWork } from "../data";
 import { useContent } from "../content";
 import { Block, Head, Reveal } from "./Section";
 
 const ease = [0.22, 1, 0.36, 1];
+
+function ClientWork() {
+  return (
+    <div className="mt-14" data-testid="client-work">
+      <h3 className="font-display text-xl font-bold tracking-tight text-slate-50">Client work you can check yourself</h3>
+      <div className="mt-6 grid gap-5 md:grid-cols-2">
+        {clientWork.map((c) => (
+          <Reveal key={c.slug} className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-panel p-6">
+            <div>
+              <p className="font-display text-lg font-bold text-slate-100">{c.org}</p>
+              <p className="mt-1 font-mono text-xs text-slate-500">{c.person} · {c.personRole}</p>
+            </div>
+            <p className="flex-1 text-sm leading-relaxed text-slate-400">{c.text}</p>
+            <div className="flex flex-wrap items-center gap-5 text-xs font-bold">
+              <a href={c.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300">
+                Visit live site <ArrowUpRight size={13} />
+              </a>
+              <a href={`/projects/${c.slug}`} className="text-slate-300 hover:text-emerald-300">Read case study</a>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Testimonials() {
   const { testimonials } = useContent();
@@ -98,6 +124,7 @@ export default function Testimonials() {
             </div>
           </div>
         </Reveal>
+        <ClientWork />
       </div>
     </Block>
   );

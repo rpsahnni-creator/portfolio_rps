@@ -2,30 +2,23 @@ import { Bot, Cloud, Database, Globe, Server, Smartphone } from "lucide-react";
 
 export const me = {
   name: "Ram Pravesh Sahni",
+  role: "Full-Stack, Mobile & AI Automation Developer",
   first: "RAM PRAVESH",
   last: "SAHNI",
   email: "rpsahnni@gmail.com",
   phone: "+91 90396 93335",
   tel: "tel:+919039693335",
   wa: "https://wa.me/919039693335",
-  address: "Ward No-16, Hanuman Tikri, Deoghar, Jharkhand 814112",
-  location: "Deoghar, Jharkhand, India",
+  location: "Jharkhand, India",
   github: "https://github.com/rpsahnni-creator",
   linkedin: "https://www.linkedin.com/in/rp-sahnni",
   facebook: "https://www.facebook.com/rpsahnni",
   instagram: "https://www.instagram.com/rpsahnni",
 };
 
-export const roles = [
-  "Backend Engineer",
-  "Full-Stack Developer",
-  "Mobile App Developer",
-  "AI Automation Specialist",
-];
-
 export const heroCode = `// rpsahnni.dev
 const dev = {
-  role: "Freelance Full-Stack Developer",
+  role: "Full-Stack, Mobile & AI Developer",
   backend: ["Python", "Go", "Node.js"],
   web: ["React", "Next.js", "TypeScript"],
   mobile: ["Flutter", "React Native"],
@@ -39,7 +32,7 @@ export const marqueeItems = [
   "HIGH-PERFORMANCE APIS",
   "AI WORKFLOW AUTOMATION",
   "FLUTTER MOBILE APPS",
-  "DEOGHAR TO GLOBAL",
+  "JHARKHAND TO GLOBAL",
 ];
 
 export const filters = [
@@ -371,6 +364,35 @@ const projectList = [
 ];
 
 export const projects = projectList.map((p, i) => ({ ...p, n: String(i + 1).padStart(2, "0") }));
+
+// URL of a project's case-study page. API rows have random ids, so known projects are matched
+// by title and keep the short slug from their id above ("project-kijibooks" -> /projects/kijibooks);
+// projects that exist only in the database get a slug made from their title.
+const slugByTitle = new Map(projectList.map((p) => [p.t, p.id.replace(/^project-/, "")]));
+export const projectSlug = (p) =>
+  slugByTitle.get(p.t) || p.t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+export const projectPath = (p) => `/projects/${projectSlug(p)}`;
+
+// Clients whose live work a visitor can open and check. The text is a plain statement of what was
+// delivered, not a client quote: real quotes go in through Admin > Testimonials.
+export const clientWork = [
+  {
+    slug: "srt-college-dhamri",
+    org: "S.R.T. College, Dhamri",
+    person: "Dr. Shambhu Kumar Singh",
+    personRole: "Principal",
+    text: "Official college website with 50+ pages for admissions, notices and NAAC / IQAC documents, kept current by the college's own staff.",
+    live: "https://srtc.ac.in",
+  },
+  {
+    slug: "navya-society-manager",
+    org: "Navya Sen Naman Vatika",
+    person: "Dr. Mahesh Kumar Singh",
+    personRole: "Client contact",
+    text: "Society management on web and Android: automatic billing, UPI collections, gate security and notices in one system.",
+    live: "https://nsnv.kijitechnology.in",
+  },
+];
 
 export const skills = [
   { id: "tech-group-backend", name: "Backend", icon: Server, items: ["Python", "Django", "Django REST", "FastAPI", "Golang", "Node.js", "Express.js", "TypeScript", "GraphQL", "Celery"] },

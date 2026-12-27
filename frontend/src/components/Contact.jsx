@@ -137,7 +137,7 @@ export default function Contact() {
             <MapPin className="mt-0.5 shrink-0 text-emerald-400" size={18} />
             <span>
               <small className="block font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">Location</small>
-              {me.address}
+              {me.location}
             </span>
           </p>
         </Reveal>

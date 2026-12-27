@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor
@@ -8,7 +10,7 @@ EMERALD = HexColor("#059669")
 INK = HexColor("#0f172a")
 MUTE = HexColor("#475569")
 
-OUT = "/app/frontend/public/Ram-Pravesh-Sahni-Resume.pdf"
+OUT = str(Path(__file__).resolve().parent.parent / "frontend/public/Ram-Pravesh-Sahni-Resume.pdf")
 
 styles = {
     "name": ParagraphStyle("name", fontName="Helvetica-Bold", fontSize=22, textColor=INK, spaceAfter=2),
@@ -26,7 +28,7 @@ doc = SimpleDocTemplate(OUT, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * m
 story = [
     Paragraph("RAM PRAVESH SAHNI", styles["name"]),
     Paragraph("Full-Stack Developer · Mobile Apps · AI Automation", styles["title"]),
-    Paragraph("rpsahnni@gmail.com &nbsp;|&nbsp; +91 90396 93335 &nbsp;|&nbsp; Deoghar, Jharkhand, India", styles["contact"]),
+    Paragraph("rpsahnni@gmail.com &nbsp;|&nbsp; +91 90396 93335 &nbsp;|&nbsp; Jharkhand, India", styles["contact"]),
     Paragraph("github.com/rpshnni-creator &nbsp;|&nbsp; linkedin.com/in/rp-sahnni".replace("rpshnni", "rpsahnni"), styles["contact"]),
     HRFlowable(width="100%", thickness=1, color=EMERALD, spaceBefore=6, spaceAfter=2),
 
