@@ -373,41 +373,6 @@ export const projectSlug = (p) =>
   slugByTitle.get(p.t) || p.t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 export const projectPath = (p) => `/projects/${projectSlug(p)}`;
 
-// Clients by name. `slug` (case study) and `live` are optional. The text is a plain statement of what was
-// delivered, not a client quote: real quotes go in through Admin > Testimonials.
-export const clientWork = [
-  {
-    slug: "srt-college-dhamri",
-    org: "S.R.T. College, Dhamri",
-    person: "Dr. Shambhu Kumar Singh",
-    personRole: "Principal",
-    photo: "/clients/dr-shambhu-kumar-singh.webp",
-    text: "Official college website with 50+ pages for admissions, notices and NAAC / IQAC documents, kept current by the college's own staff.",
-    live: "https://srtc.ac.in",
-  },
-  {
-    slug: "navya-society-manager",
-    org: "Navya Sen Naman Vatika Flat Owners Association",
-    person: "Dr. Mahesh Kumar Singh",
-    personRole: "Chairman",
-    text: "A web app and an Android app that run the whole society: automatic billing, UPI payments, gate security and notices, all in one place for the committee, guards and residents.",
-    live: "https://nsnv.kijitechnology.in",
-  },
-  {
-    org: "Sahibganj College, Sahibganj",
-    person: "Dr. S.R.I. Rizvi",
-    personRole: "Principal",
-    photo: "/clients/dr-sri-rizvi.webp",
-    text: "Online admission for UG and PG students: create an account, fill in the admission form, pay the fee online and print the form for the college.",
-  },
-  {
-    org: "Mahila College, Gumla",
-    person: "Dr. Prasenjit Mukherjee",
-    personRole: "Principal",
-    text: "Online admission for the women's college in Gumla, so students can apply over the internet.",
-  },
-];
-
 export const skills = [
   { id: "tech-group-backend", name: "Backend", icon: Server, items: ["Python", "Django", "Django REST", "FastAPI", "Golang", "Node.js", "Express.js", "TypeScript", "GraphQL", "Celery"] },
   { id: "tech-group-databases", name: "Databases", icon: Database, items: ["PostgreSQL", "Oracle", "SQL", "MongoDB", "Redis"] },
@@ -439,9 +404,35 @@ export const services = [
   { id: "service-devops", n: "04", t: "Cloud & DevOps", d: "Docker, GitHub Actions pipelines and deployment on AWS or GCP, set up to stay inside your budget." },
 ];
 
+// Fallback list; keep the quotes in sync with TESTIMONIALS in backend/server.py. The database only
+// stores text, name and role, so photo and links are looked up here by the client's name.
 export const testimonials = [
-  { text: "Ram took our billing from messy spreadsheets to a fully automated API — invoices, payments, everything. What our team did in hours now happens on its own.", name: "Ankit V.", role: "Founder, Logistics Startup" },
-  { text: "The chat backend he built in Go handles our busiest sale days without a hiccup. Clear communication, clean code, delivered before the deadline.", name: "Priya S.", role: "CTO, E-commerce Platform" },
-  { text: "Our WhatsApp lead automation replies in seconds, even at midnight. Enquiries stopped slipping through the cracks — that alone paid for the project.", name: "Rohit M.", role: "Owner, Real Estate Agency" },
-  { text: "He built our dashboard and the support chatbot both. One person, full stack, zero excuses. We stopped interviewing agencies after working with him.", name: "Sneha K.", role: "Operations Head, EdTech Company" },
+  {
+    name: "Dr. Shambhu Kumar Singh",
+    role: "Principal, S.R.T. College, Dhamri",
+    text: "Ram built our official college website from start to finish. Admissions, notices and NAAC documents are now in one place, and our own staff can update them.",
+    photo: "/clients/dr-shambhu-kumar-singh.webp",
+    slug: "srt-college-dhamri",
+    live: "https://srtc.ac.in",
+  },
+  {
+    name: "Dr. Mahesh Kumar Singh",
+    role: "Chairman, Navya Sen Naman Vatika Flat Owners Association",
+    text: "Ram built both the web app and the mobile app for our society. Billing, UPI payments and gate entries are now in one place, and residents can see everything on their phones.",
+    photo: "/clients/dr-mahesh-kumar-singh.webp",
+    slug: "navya-society-manager",
+    live: "https://nsnv.kijitechnology.in",
+  },
+  {
+    name: "Dr. S.R.I. Rizvi",
+    role: "Principal, Sahibganj College, Sahibganj",
+    text: "Our UG and PG students can now complete their admission online, from filling in the form to paying the fee. It has made the process simpler for students and for our office.",
+    photo: "/clients/dr-sri-rizvi.webp",
+  },
+  {
+    name: "Dr. Prasenjit Mukherjee",
+    role: "Principal, Mahila College, Gumla",
+    text: "Ram built the online admission system for our college. Our students can now apply online, and the process is clear and easy to follow.",
+    photo: "/clients/dr-prasenjit-mukherjee.webp",
+  },
 ];

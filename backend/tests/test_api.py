@@ -39,14 +39,14 @@ def test_content_has_seeded_defaults(client):
     assert r.status_code == 200
     body = r.json()
     # Placeholder defaults + every real showcase project, first showcase entry on top.
-    from server import DEFAULT_PROJECTS, RETIRED_PROJECT_TITLES, SHOWCASE_PROJECTS
+    from server import DEFAULT_PROJECTS, RETIRED_PROJECT_TITLES, SHOWCASE_PROJECTS, TESTIMONIALS
     assert len(body["projects"]) == len(DEFAULT_PROJECTS) + len(SHOWCASE_PROJECTS)
     assert not {p["t"] for p in body["projects"]} & set(RETIRED_PROJECT_TITLES)
     top = [p["t"] for p in body["projects"][: len(SHOWCASE_PROJECTS)]]
     assert top == [p["title"] for p in SHOWCASE_PROJECTS]
     assert body["projects"][0]["t"] == SHOWCASE_PROJECTS[0]["title"]
     assert len(body["skills"]) == 6
-    assert len(body["testimonials"]) == 4
+    assert [t["name"] for t in body["testimonials"]] == [t["name"] for t in TESTIMONIALS]
     assert body["resumeUrl"] == ""
 
 
@@ -325,3 +325,20 @@ def test_showcase_sync_updates_live_url_on_existing_rows(client):
     row = next(r for r in client.get("/api/admin/projects", headers=headers).json() if r["title"] == p["title"])
     assert row["live"] == p["live"]
     assert row["order"] == p["order"]
+
+
+def test_sample_testimonials_are_replaced_once(client):
+    from server import TESTIMONIALS, get_pool, seed_testimonials
+
+    async def simulate_old_database():
+        pool = get_pool()
+        await pool.execute("DELETE FROM testimonials")
+        await pool.execute("DELETE FROM seed_markers WHERE key='testimonials:clients-v1'")
+        await pool.execute("INSERT INTO testimonials (id,body,name) VALUES ('old','sample','Ankit V.'), ('own','kept','Added In Admin')")
+
+    client.portal.call(simulate_old_database)
+    client.portal.call(seed_testimonials)
+    client.portal.call(seed_testimonials)  # a second start must not add anything
+
+    names = [t["name"] for t in client.get("/api/content").json()["testimonials"]]
+    assert sorted(names) == sorted(["Added In Admin"] + [t["name"] for t in TESTIMONIALS])

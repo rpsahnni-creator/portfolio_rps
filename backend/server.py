@@ -197,12 +197,21 @@ DEFAULT_SKILLS = [
     {"name": "AI & Automation", "items": ["n8n", "LLM APIs", "LangChain", "RAG", "Chatbots", "Webhooks"], "order": 5},
 ]
 
-DEFAULT_TESTIMONIALS = [
-    {"text": "Ram took our billing from messy spreadsheets to a fully automated API — invoices, payments, everything. What our team did in hours now happens on its own.", "name": "Ankit V.", "role": "Founder, Logistics Startup", "order": 0},
-    {"text": "The chat backend he built in Go handles our busiest sale days without a hiccup. Clear communication, clean code, delivered before the deadline.", "name": "Priya S.", "role": "CTO, E-commerce Platform", "order": 1},
-    {"text": "Our WhatsApp lead automation replies in seconds, even at midnight. Enquiries stopped slipping through the cracks — that alone paid for the project.", "name": "Rohit M.", "role": "Owner, Real Estate Agency", "order": 2},
-    {"text": "He built our dashboard and the support chatbot both. One person, full stack, zero excuses. We stopped interviewing agencies after working with him.", "name": "Sneha K.", "role": "Operations Head, EdTech Company", "order": 3},
+# Quotes approved by the clients themselves. Seeded once per database, after which the
+# admin panel owns them.
+TESTIMONIALS = [
+    {"name": "Dr. Shambhu Kumar Singh", "role": "Principal, S.R.T. College, Dhamri", "order": 0,
+     "text": "Ram built our official college website from start to finish. Admissions, notices and NAAC documents are now in one place, and our own staff can update them."},
+    {"name": "Dr. Mahesh Kumar Singh", "role": "Chairman, Navya Sen Naman Vatika Flat Owners Association", "order": 1,
+     "text": "Ram built both the web app and the mobile app for our society. Billing, UPI payments and gate entries are now in one place, and residents can see everything on their phones."},
+    {"name": "Dr. S.R.I. Rizvi", "role": "Principal, Sahibganj College, Sahibganj", "order": 2,
+     "text": "Our UG and PG students can now complete their admission online, from filling in the form to paying the fee. It has made the process simpler for students and for our office."},
+    {"name": "Dr. Prasenjit Mukherjee", "role": "Principal, Mahila College, Gumla", "order": 3,
+     "text": "Ram built the online admission system for our college. Our students can now apply online, and the process is clear and easy to follow."},
 ]
+
+# Sample testimonials from before there were real ones; removed when TESTIMONIALS is seeded.
+RETIRED_TESTIMONIAL_NAMES = ["Ankit V.", "Priya S.", "Rohit M.", "Sneha K."]
 
 
 # Real, shipped client projects. Unlike DEFAULT_PROJECTS (only used for an empty
@@ -659,11 +668,23 @@ async def seed_content():
                 "INSERT INTO skills (id,name,items,sort_order) VALUES ($1,$2,$3,$4)",
                 str(uuid.uuid4()), s["name"], json.dumps(s.get("items", [])), s.get("order", 0),
             )
-    if await pool.fetchval("SELECT count(*) FROM testimonials") == 0:
-        for t in DEFAULT_TESTIMONIALS:
-            await pool.execute(
-                "INSERT INTO testimonials (id,body,name,role,sort_order) VALUES ($1,$2,$3,$4,$5)",
-                str(uuid.uuid4()), t["text"], t["name"], t.get("role", ""), t.get("order", 0),
+
+
+async def seed_testimonials():
+    pool = get_pool()
+    async with pool.acquire() as conn, conn.transaction():
+        claimed = await conn.fetchval(
+            "INSERT INTO seed_markers (key, applied_at) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING key",
+            "testimonials:clients-v1", datetime.now(timezone.utc).isoformat(),
+        )
+        if not claimed:
+            return
+        await conn.execute("DELETE FROM testimonials WHERE name = ANY($1::text[])", RETIRED_TESTIMONIAL_NAMES)
+        for t in TESTIMONIALS:
+            await conn.execute(
+                """INSERT INTO testimonials (id,body,name,role,sort_order)
+                   SELECT $1,$2,$3,$4,$5 WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE name=$3)""",
+                str(uuid.uuid4()), t["text"], t["name"], t["role"], t["order"],
             )
 
 
@@ -1529,6 +1550,7 @@ async def _run_startup_tasks():
     await seed_content()
     await seed_showcase()
     await retire_placeholders()
+    await seed_testimonials()
 
 
 async def ensure_started():
