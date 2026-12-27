@@ -373,7 +373,7 @@ export const projectSlug = (p) =>
   slugByTitle.get(p.t) || p.t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 export const projectPath = (p) => `/projects/${projectSlug(p)}`;
 
-// Clients whose live work a visitor can open and check. The text is a plain statement of what was
+// Clients by name. `slug` (case study) and `live` are optional. The text is a plain statement of what was
 // delivered, not a client quote: real quotes go in through Admin > Testimonials.
 export const clientWork = [
   {
@@ -387,11 +387,24 @@ export const clientWork = [
   },
   {
     slug: "navya-society-manager",
-    org: "Navya Sen Naman Vatika",
+    org: "Navya Sen Naman Vatika Flat Owners Association",
     person: "Dr. Mahesh Kumar Singh",
-    personRole: "Client contact",
-    text: "Society management on web and Android: automatic billing, UPI collections, gate security and notices in one system.",
+    personRole: "Chairman",
+    text: "A web app and an Android app that run the whole society: automatic billing, UPI payments, gate security and notices, all in one place for the committee, guards and residents.",
     live: "https://nsnv.kijitechnology.in",
+  },
+  {
+    org: "Sahibganj College, Sahibganj",
+    person: "Dr. S.R.I. Rizvi",
+    personRole: "Principal",
+    photo: "/clients/dr-sri-rizvi.webp",
+    text: "Online admission for UG and PG students: create an account, fill in the admission form, pay the fee online and print the form for the college.",
+  },
+  {
+    org: "Mahila College, Gumla",
+    person: "Dr. Prasenjit Mukherjee",
+    personRole: "Principal",
+    text: "Online admission for the women's college in Gumla, so students can apply over the internet.",
   },
 ];
 
