@@ -1,6 +1,6 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { heroCode, me } from "../data";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { heroCode, me, roles } from "../data";
 import { useContent } from "../content";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -16,6 +16,30 @@ function MaskedLine({ children, delay, className = "" }) {
       >
         {children}
       </motion.span>
+    </span>
+  );
+}
+
+function RoleRotator() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % roles.length), 2400);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <span className="relative inline-block h-[1.4em] overflow-hidden align-bottom" data-testid="hero-role-typewriter">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={i}
+          className="inline-block text-amber-400"
+          initial={{ y: 18, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -18, opacity: 0 }}
+          transition={{ duration: 0.35, ease }}
+        >
+          {roles[i]}
+        </motion.span>
+      </AnimatePresence>
     </span>
   );
 }
@@ -91,10 +115,9 @@ export default function Hero() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 1.55 }}
-            data-testid="hero-role"
-            className="mt-6 font-display text-xl font-bold text-amber-400 sm:text-2xl"
+            className="mt-6 font-display text-xl font-bold text-slate-200 sm:text-2xl"
           >
-            {me.role}
+            <RoleRotator />
           </motion.p>
 
           <motion.p

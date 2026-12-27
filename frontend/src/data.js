@@ -2,7 +2,6 @@ import { Bot, Cloud, Database, Globe, Server, Smartphone } from "lucide-react";
 
 export const me = {
   name: "Ram Pravesh Sahni",
-  role: "Full-Stack, Mobile & AI Automation Developer",
   first: "RAM PRAVESH",
   last: "SAHNI",
   email: "rpsahnni@gmail.com",
@@ -15,6 +14,13 @@ export const me = {
   facebook: "https://www.facebook.com/rpsahnni",
   instagram: "https://www.instagram.com/rpsahnni",
 };
+
+export const roles = [
+  "Backend Engineer",
+  "Full-Stack Developer",
+  "Mobile App Developer",
+  "AI Automation Specialist",
+];
 
 export const heroCode = `// rpsahnni.dev
 const dev = {
